@@ -1,0 +1,74 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v2.4.4/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Agent Interview (Prototype)",
+    "version": "pilot",
+    "authors": [
+      "The reVISit Team"
+    ],
+    "date": "2026-12-14",
+    "description": "Proof of concept for a semi-structured interview: the participant answers out loud, speech is transcribed in real time with Deepgram Flux, and Claude asks follow-up questions.",
+    "organizations": [
+      "University of Utah",
+      "WPI"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "contact@revisit.dev",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": true,
+    "autoDownloadStudy": false,
+    "withSidebar": false
+  },
+  "components": {
+    "introduction": {
+      "type": "markdown",
+      "path": "demo-agent-interview/assets/introduction.md",
+      "response": []
+    },
+    "interview": {
+      "type": "react-component",
+      "path": "demo-agent-interview/assets/AgentInterview.tsx",
+      "parameters": {
+        "topic": "How you read and use charts in your everyday life",
+        "openingQuestion": "Think of a chart or graph you saw recently, in the news, at work, or anywhere else. Can you describe it and what you took away from it?",
+        "interviewGuide": [
+          "Where they usually encounter charts",
+          "A time a chart confused or misled them",
+          "How much they trust charts and why"
+        ],
+        "maxFollowUps": 4,
+        "speakQuestions": true,
+        "eotThreshold": 0.8
+      },
+      "response": []
+    },
+    "reflection": {
+      "type": "questionnaire",
+      "response": [
+        {
+          "id": "naturalness",
+          "prompt": "How natural did the follow-up questions feel?",
+          "type": "likert",
+          "numItems": 5,
+          "leftLabel": "Not at all natural",
+          "rightLabel": "Very natural"
+        },
+        {
+          "id": "comments",
+          "prompt": "Any comments about talking with the interviewer?",
+          "type": "longText",
+          "required": false
+        }
+      ]
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "introduction",
+      "interview",
+      "reflection"
+    ]
+  }
+}
