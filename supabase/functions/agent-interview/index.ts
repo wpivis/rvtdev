@@ -6,7 +6,7 @@
 //
 // Secrets (set with `supabase secrets set ...`):
 //   DEEPGRAM_API_KEY   required; needs the Member role or higher so it can mint temporary tokens
-//   ANTHROPIC_API_KEY  required
+//   ANTHROPIC_API_KEY  required (a secret named like CLAUDE_API_KEY also works)
 //   ALLOWED_ORIGINS    optional, comma-separated list of origins allowed to call this function
 //   CLAUDE_MODEL       optional, defaults to claude-haiku-5-5 (fast enough for conversational turn-taking)
 //
@@ -22,6 +22,16 @@ interface FollowUpRequest {
   followUpsAsked?: number;
   maxFollowUps?: number;
   model?: string;
+}
+
+// Find a secret by trying the preferred name, then any secret whose name matches the pattern
+// (e.g. CLAUDE_API_KEY for Anthropic). Returns the candidate names too, for setup errors (names only, never values).
+function findSecret(preferred: string, pattern: RegExp): { value?: string; names: string[] } {
+  const names = Object.keys(Deno.env.toObject()).filter((n) => pattern.test(n));
+  const exact = Deno.env.get(preferred);
+  if (exact) return { value: exact, names };
+  const fallback = names.find((n) => /KEY|TOKEN|SECRET/i.test(n)) ?? names[0];
+  return { value: fallback ? Deno.env.get(fallback) : undefined, names };
 }
 
 const allowedOrigins = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
@@ -47,18 +57,30 @@ function json(body: unknown, status: number, origin: string | null) {
 }
 
 async function grantDeepgramToken(origin: string | null) {
-  const key = Deno.env.get('DEEPGRAM_API_KEY');
-  if (!key) return json({ error: 'DEEPGRAM_API_KEY is not set' }, 500, origin);
+  // Try DEEPGRAM_API_KEY first, then any other secret with DEEPGRAM in its name, until one may mint tokens.
+  const names = Object.keys(Deno.env.toObject()).filter((n) => /DEEPGRAM/i.test(n));
+  const ordered = ['DEEPGRAM_API_KEY', ...names.filter((n) => n !== 'DEEPGRAM_API_KEY')];
+  const keys = ordered.map((n) => Deno.env.get(n)).filter((k): k is string => Boolean(k));
+  if (keys.length === 0) return json({ error: 'DEEPGRAM_API_KEY is not set' }, 500, origin);
 
-  // The token only has to be valid when the WebSocket opens; the socket stays open after it expires.
-  const res = await fetch('https://api.deepgram.com/v1/auth/grant', {
-    method: 'POST',
-    headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ ttl_seconds: 60 }),
-  });
-  if (!res.ok) return json({ error: `Deepgram grant failed (${res.status})`, detail: await res.text() }, 502, origin);
-  const { access_token: accessToken, expires_in: expiresIn } = await res.json();
-  return json({ accessToken, expiresIn }, 200, origin);
+  let lastError = '';
+  for (const key of keys) {
+    // The token only has to be valid when the WebSocket opens; the socket stays open after it expires.
+    // eslint-disable-next-line no-await-in-loop
+    const res = await fetch('https://api.deepgram.com/v1/auth/grant', {
+      method: 'POST',
+      headers: { Authorization: `Token ${key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ttl_seconds: 60 }),
+    });
+    if (res.ok) {
+      // eslint-disable-next-line no-await-in-loop
+      const { access_token: accessToken, expires_in: expiresIn } = await res.json();
+      return json({ accessToken, expiresIn }, 200, origin);
+    }
+    // eslint-disable-next-line no-await-in-loop
+    lastError = `${res.status} ${await res.text()}`;
+  }
+  return json({ error: 'Deepgram grant failed for every Deepgram secret (the key needs the Member role or higher)', detail: lastError, secretsFound: names }, 502, origin);
 }
 
 const SYSTEM_PROMPT = `You are a skilled qualitative researcher running a semi-structured interview.
@@ -70,8 +92,8 @@ After each participant answer you ask exactly ONE short follow-up question (at m
 - Speak naturally, as you would out loud. Output only the question, with no preamble or quotes.`;
 
 async function followUp(req: Request, origin: string | null) {
-  const key = Deno.env.get('ANTHROPIC_API_KEY');
-  if (!key) return json({ error: 'ANTHROPIC_API_KEY is not set' }, 500, origin);
+  const { value: key, names } = findSecret('ANTHROPIC_API_KEY', /ANTHROPIC|CLAUDE/i);
+  if (!key) return json({ error: 'ANTHROPIC_API_KEY is not set', secretsFound: names }, 500, origin);
 
   const body = (await req.json()) as FollowUpRequest;
   const turns = (body.turns ?? []).slice(-30);
