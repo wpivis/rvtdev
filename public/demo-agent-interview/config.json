@@ -39,7 +39,9 @@
         ],
         "maxFollowUps": 4,
         "speakQuestions": true,
-        "eotThreshold": 0.8
+        "eotThreshold": 0.8,
+        "functionUrl": "https://lfrzqzyegrjwrscpdrnk.supabase.co/functions/v1/agent-interview",
+        "functionKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmcnpxenllZ3Jqd3JzY3Bkcm5rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMzgxMzEsImV4cCI6MjEwMzcxNDEzMX0.YenACRjN9sDxqwmBrznXnzl0a0URrIyTvlyE7GBkwzE"
       },
       "response": []
     },

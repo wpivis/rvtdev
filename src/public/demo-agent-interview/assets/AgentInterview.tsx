@@ -25,6 +25,10 @@ interface AgentInterviewParams {
   eotThreshold?: number;
   closingMessage?: string;
   model?: string;
+  /** URL of the agent-interview function. Overrides VITE_AGENT_INTERVIEW_URL. */
+  functionUrl?: string;
+  /** Public Supabase anon key for that function's project. Overrides VITE_AGENT_INTERVIEW_KEY. */
+  functionKey?: string;
 }
 
 interface Turn {
@@ -36,8 +40,8 @@ interface Turn {
 
 type Status = 'idle' | 'connecting' | 'listening' | 'thinking' | 'done' | 'error';
 
-const FUNCTION_URL = (import.meta.env.VITE_AGENT_INTERVIEW_URL as string | undefined)?.replace(/\/$/, '');
-const FUNCTION_KEY = import.meta.env.VITE_AGENT_INTERVIEW_KEY as string | undefined;
+const ENV_FUNCTION_URL = import.meta.env.VITE_AGENT_INTERVIEW_URL as string | undefined;
+const ENV_FUNCTION_KEY = import.meta.env.VITE_AGENT_INTERVIEW_KEY as string | undefined;
 
 // AudioWorklet that converts float samples to 16-bit PCM and posts them to the main thread.
 const WORKLET_SOURCE = `
@@ -58,11 +62,11 @@ class PcmCapture extends AudioWorkletProcessor {
 registerProcessor('pcm-capture', PcmCapture);
 `;
 
-function functionHeaders(): Record<string, string> {
+function functionHeaders(key?: string): Record<string, string> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-  if (FUNCTION_KEY) {
-    headers.Authorization = `Bearer ${FUNCTION_KEY}`;
-    headers.apikey = FUNCTION_KEY;
+  if (key) {
+    headers.Authorization = `Bearer ${key}`;
+    headers.apikey = key;
   }
   return headers;
 }
@@ -78,6 +82,8 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     closingMessage = 'Thank you, that is all of my questions. Please click Next to continue.',
     model,
   } = parameters;
+  const FUNCTION_URL = (ENV_FUNCTION_URL || parameters.functionUrl)?.replace(/\/$/, '');
+  const FUNCTION_KEY = ENV_FUNCTION_KEY || parameters.functionKey;
 
   const [status, setStatus] = useState<Status>('idle');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -164,7 +170,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     try {
       const res = await fetch(`${FUNCTION_URL}/followup`, {
         method: 'POST',
-        headers: functionHeaders(),
+        headers: functionHeaders(FUNCTION_KEY),
         body: JSON.stringify({
           topic,
           guide: interviewGuide,
@@ -187,7 +193,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     } finally {
       inFlightRef.current = false;
     }
-  }, [addTurn, finish, interviewGuide, maxFollowUps, model, speak, topic]);
+  }, [FUNCTION_KEY, FUNCTION_URL, addTurn, finish, interviewGuide, maxFollowUps, model, speak, topic]);
 
   // Keep the latest askFollowUp in a ref so the WebSocket handler (created once) always calls the current one.
   const askFollowUpRef = useRef(askFollowUp);
@@ -209,7 +215,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       });
       streamRef.current = stream;
 
-      const tokenRes = await fetch(`${FUNCTION_URL}/token`, { method: 'POST', headers: functionHeaders() });
+      const tokenRes = await fetch(`${FUNCTION_URL}/token`, { method: 'POST', headers: functionHeaders(FUNCTION_KEY) });
       const tokenData = await tokenRes.json();
       if (!tokenRes.ok || !tokenData.accessToken) throw new Error(tokenData.error || 'No Deepgram token returned');
 
@@ -296,7 +302,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       setError(e instanceof Error ? e.message : String(e));
       setStatus('error');
     }
-  }, [addTurn, eotThreshold, openingQuestion, speak, stopAudio]);
+  }, [FUNCTION_KEY, FUNCTION_URL, addTurn, eotThreshold, openingQuestion, speak, stopAudio]);
 
   // Release the microphone and socket if the participant leaves the page mid-interview.
   useEffect(() => () => stopAudio(), [stopAudio]);

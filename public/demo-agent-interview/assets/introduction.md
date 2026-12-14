@@ -24,4 +24,6 @@ API keys never go to the browser. A small server function holds them:
    The Deepgram key needs the **Member** role or higher, because the function uses it to mint short-lived tokens for the browser.
 3. In `.env.local`, set `VITE_AGENT_INTERVIEW_URL` to the function's URL, such as `https://<project-ref>.supabase.co/functions/v1/agent-interview`, and `VITE_AGENT_INTERVIEW_KEY` to the project's anon key (the function requires a Supabase JWT by default).
 
-Configure the interview in `config.json` with the component's `parameters`: `topic`, `openingQuestion`, `interviewGuide`, `maxFollowUps`, `speakQuestions`, `eotThreshold` and `model`.
+Instead of the env vars, you can set `functionUrl` and `functionKey` (the public anon key) in the component's `parameters`. This demo does that, so it runs on the hosted preview. Set `ALLOWED_ORIGINS` on the function so only your study site can use it.
+
+Configure the interview in `config.json` with the component's `parameters`: `topic`, `openingQuestion`, `interviewGuide`, `maxFollowUps`, `speakQuestions`, `eotThreshold`, `model`, `functionUrl` and `functionKey`.
