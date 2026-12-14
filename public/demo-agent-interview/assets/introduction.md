@@ -18,9 +18,10 @@ On the next page, click **Start interview** and allow microphone access. Headpho
 API keys never go to the browser. A small server function holds them:
 
 1. Deploy `supabase/functions/agent-interview` to a Supabase project:
-   `supabase functions deploy agent-interview --no-verify-jwt`
+   `supabase functions deploy agent-interview`
 2. Set its secrets:
    `supabase secrets set DEEPGRAM_API_KEY=... ANTHROPIC_API_KEY=... ALLOWED_ORIGINS=https://your-study-site`
-3. Set `VITE_AGENT_INTERVIEW_URL` in `.env.local` to the function's URL, such as `https://<project-ref>.supabase.co/functions/v1/agent-interview`.
+   The Deepgram key needs the **Member** role or higher, because the function uses it to mint short-lived tokens for the browser.
+3. In `.env.local`, set `VITE_AGENT_INTERVIEW_URL` to the function's URL, such as `https://<project-ref>.supabase.co/functions/v1/agent-interview`, and `VITE_AGENT_INTERVIEW_KEY` to the project's anon key (the function requires a Supabase JWT by default).
 
 Configure the interview in `config.json` with the component's `parameters`: `topic`, `openingQuestion`, `interviewGuide`, `maxFollowUps`, `speakQuestions`, `eotThreshold` and `model`.

@@ -5,12 +5,13 @@
 //   POST /agent-interview/followup  -> one follow-up question from Claude, given the transcript so far
 //
 // Secrets (set with `supabase secrets set ...`):
-//   DEEPGRAM_API_KEY   required
+//   DEEPGRAM_API_KEY   required; needs the Member role or higher so it can mint temporary tokens
 //   ANTHROPIC_API_KEY  required
 //   ALLOWED_ORIGINS    optional, comma-separated list of origins allowed to call this function
 //   CLAUDE_MODEL       optional, defaults to claude-haiku-5-5 (fast enough for conversational turn-taking)
 //
-// Deploy: supabase functions deploy agent-interview --no-verify-jwt
+// Deploy: supabase functions deploy agent-interview
+// The browser sends the project's anon key (VITE_AGENT_INTERVIEW_KEY) to pass Supabase's JWT check.
 
 type Turn = { speaker: 'interviewer' | 'participant'; text: string };
 
