@@ -121,7 +121,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     saveAnswer(finishedRef.current);
   }, [saveAnswer]);
 
-  const playerRef = useRef<HTMLAudioElement | null>(null);
+  const playerRef = useRef<AudioBufferSourceNode | null>(null);
 
   // Speak with the browser's built-in voice (fallback).
   const speakWithBrowser = useCallback((text: string) => new Promise<void>((resolve) => {
@@ -147,19 +147,21 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
         body: JSON.stringify({ text, voice }),
       });
       if (!res.ok) throw new Error(`speak failed (${res.status})`);
-      const url = URL.createObjectURL(await res.blob());
-      try {
-        await new Promise<void>((resolve, reject) => {
-          const audio = new Audio(url);
-          playerRef.current = audio;
-          audio.onended = () => resolve();
-          audio.onerror = () => reject(new Error('audio playback failed'));
-          audio.play().catch(reject);
-        });
-      } finally {
-        playerRef.current = null;
-        URL.revokeObjectURL(url);
-      }
+      // Play through the AudioContext opened by the Start click. Browsers (Safari especially) block
+      // <audio>.play() that isn't tied to a click, which made later questions fall back to the robotic voice.
+      const ctx = audioCtxRef.current;
+      if (!ctx) throw new Error('audio context not ready');
+      if (ctx.state === 'suspended') await ctx.resume();
+      const buffer = await ctx.decodeAudioData(await res.arrayBuffer());
+      await new Promise<void>((resolve) => {
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.connect(ctx.destination);
+        playerRef.current = source;
+        source.onended = () => resolve();
+        source.start();
+      });
+      playerRef.current = null;
     } catch {
       if (!finishedRef.current || text === closingMessage) await speakWithBrowser(text);
     } finally {
@@ -174,12 +176,17 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       ws.close();
     }
     wsRef.current = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    try {
+      playerRef.current?.stop();
+    } catch {
+      // already stopped
+    }
+    playerRef.current = null;
     audioCtxRef.current?.close();
     audioCtxRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    playerRef.current?.pause();
   }, []);
 
   const finish = useCallback(async (withClosing: boolean) => {
@@ -244,6 +251,11 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       setStatus('error');
       return;
     }
+    // Create the AudioContext synchronously inside the click, before any await, so the browser
+    // treats it as user-initiated and lets it play the interviewer's voice later on.
+    const audioCtx = new AudioContext();
+    audioCtxRef.current = audioCtx;
+    audioCtx.resume();
     setError(null);
     setStatus('connecting');
     try {
@@ -256,8 +268,6 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       const tokenData = await tokenRes.json();
       if (!tokenRes.ok || !tokenData.accessToken) throw new Error(tokenData.error || 'No Deepgram token returned');
 
-      const audioCtx = new AudioContext();
-      audioCtxRef.current = audioCtx;
       const workletUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
       await audioCtx.audioWorklet.addModule(workletUrl);
       URL.revokeObjectURL(workletUrl);
