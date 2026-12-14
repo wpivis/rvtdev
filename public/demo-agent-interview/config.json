@@ -37,11 +37,13 @@
           "A time a chart confused or misled them",
           "How much they trust charts and why"
         ],
+        "interviewerInstructions": "Focus on how the participant interpreted the chart and what they did as a result. Ask for concrete examples rather than opinions about charts in general. Avoid technical visualization jargon such as 'encoding' or 'axis baseline' unless the participant uses it first.",
         "maxFollowUps": 4,
         "speakQuestions": true,
         "eotThreshold": 0.8,
         "functionUrl": "https://lfrzqzyegrjwrscpdrnk.supabase.co/functions/v1/agent-interview",
-        "functionKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmcnpxenllZ3Jqd3JzY3Bkcm5rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMzgxMzEsImV4cCI6MjEwMzcxNDEzMX0.YenACRjN9sDxqwmBrznXnzl0a0URrIyTvlyE7GBkwzE"
+        "functionKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmcnpxenllZ3Jqd3JzY3Bkcm5rIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODgxMzgxMzEsImV4cCI6MjEwMzcxNDEzMX0.YenACRjN9sDxqwmBrznXnzl0a0URrIyTvlyE7GBkwzE",
+        "voice": "aura-2-thalia-en"
       },
       "response": []
     },

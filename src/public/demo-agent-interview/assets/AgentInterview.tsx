@@ -18,9 +18,13 @@ interface AgentInterviewParams {
   topic: string;
   openingQuestion: string;
   interviewGuide?: string[];
+  /** Extra guidance for the interviewer, e.g. what to probe for or avoid. Added to the system prompt. */
+  interviewerInstructions?: string;
   maxFollowUps?: number;
-  /** Read questions aloud with the browser's speech synthesis. */
+  /** Read questions aloud. */
   speakQuestions?: boolean;
+  /** Deepgram Aura voice used to read questions, e.g. aura-2-thalia-en or aura-2-orion-en. Falls back to the browser's voice if it fails. */
+  voice?: string;
   /** Flux end-of-turn confidence threshold (0.5-0.9). Higher waits longer before treating a pause as the end of a turn. */
   eotThreshold?: number;
   closingMessage?: string;
@@ -76,8 +80,10 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     topic,
     openingQuestion,
     interviewGuide = [],
+    interviewerInstructions,
     maxFollowUps = 3,
     speakQuestions = true,
+    voice = 'aura-2-thalia-en',
     eotThreshold = 0.8,
     closingMessage = 'Thank you, that is all of my questions. Please click Next to continue.',
     model,
@@ -115,22 +121,51 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     saveAnswer(finishedRef.current);
   }, [saveAnswer]);
 
-  // Speak a question; mute the mic stream while speaking so the agent doesn't transcribe itself.
-  const speak = useCallback((text: string) => new Promise<void>((resolve) => {
-    if (!speakQuestions || !('speechSynthesis' in window)) {
+  const playerRef = useRef<HTMLAudioElement | null>(null);
+
+  // Speak with the browser's built-in voice (fallback).
+  const speakWithBrowser = useCallback((text: string) => new Promise<void>((resolve) => {
+    if (!('speechSynthesis' in window)) {
       resolve();
       return;
     }
     const utterance = new SpeechSynthesisUtterance(text);
-    mutedRef.current = true;
-    const unmute = () => {
-      mutedRef.current = false;
-      resolve();
-    };
-    utterance.onend = unmute;
-    utterance.onerror = unmute;
+    utterance.onend = () => resolve();
+    utterance.onerror = () => resolve();
     window.speechSynthesis.speak(utterance);
-  }), [speakQuestions]);
+  }), []);
+
+  // Speak a question with a Deepgram Aura voice, falling back to the browser voice.
+  // The mic stream is muted while speaking so the agent doesn't transcribe itself.
+  const speak = useCallback(async (text: string) => {
+    if (!speakQuestions) return;
+    mutedRef.current = true;
+    try {
+      const res = await fetch(`${FUNCTION_URL}/speak`, {
+        method: 'POST',
+        headers: functionHeaders(FUNCTION_KEY),
+        body: JSON.stringify({ text, voice }),
+      });
+      if (!res.ok) throw new Error(`speak failed (${res.status})`);
+      const url = URL.createObjectURL(await res.blob());
+      try {
+        await new Promise<void>((resolve, reject) => {
+          const audio = new Audio(url);
+          playerRef.current = audio;
+          audio.onended = () => resolve();
+          audio.onerror = () => reject(new Error('audio playback failed'));
+          audio.play().catch(reject);
+        });
+      } finally {
+        playerRef.current = null;
+        URL.revokeObjectURL(url);
+      }
+    } catch {
+      if (!finishedRef.current || text === closingMessage) await speakWithBrowser(text);
+    } finally {
+      mutedRef.current = false;
+    }
+  }, [FUNCTION_KEY, FUNCTION_URL, closingMessage, speakQuestions, speakWithBrowser, voice]);
 
   const stopAudio = useCallback(() => {
     const ws = wsRef.current;
@@ -144,6 +179,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    playerRef.current?.pause();
   }, []);
 
   const finish = useCallback(async (withClosing: boolean) => {
@@ -174,6 +210,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
         body: JSON.stringify({
           topic,
           guide: interviewGuide,
+          instructions: interviewerInstructions,
           turns: turnsRef.current.map(({ speaker, text }) => ({ speaker, text })),
           followUpsAsked: followUpsRef.current,
           maxFollowUps,
@@ -193,7 +230,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     } finally {
       inFlightRef.current = false;
     }
-  }, [FUNCTION_KEY, FUNCTION_URL, addTurn, finish, interviewGuide, maxFollowUps, model, speak, topic]);
+  }, [FUNCTION_KEY, FUNCTION_URL, addTurn, finish, interviewGuide, interviewerInstructions, maxFollowUps, model, speak, topic]);
 
   // Keep the latest askFollowUp in a ref so the WebSocket handler (created once) always calls the current one.
   const askFollowUpRef = useRef(askFollowUp);

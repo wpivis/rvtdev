@@ -10,7 +10,7 @@ On the next page, click **Start interview** and allow microphone access. Headpho
 
 * Speech is streamed to [Deepgram Flux](https://deepgram.com/flux), which transcribes in real time and detects when you've finished a turn.
 * At the end of each turn, the transcript, the interview topic and an optional interview guide go to Claude, which writes one open-ended follow-up.
-* The browser reads the question aloud (this can be turned off with `speakQuestions: false`), and the microphone is muted while it speaks.
+* The question is read aloud with a [Deepgram Aura-2](https://developers.deepgram.com/docs/tts-models) voice (`voice` parameter; turn off with `speakQuestions: false`), and the microphone is muted while it speaks.
 * The full transcript is saved as the `transcript` answer, a JSON list of `{ speaker, text, time }` turns.
 
 ## Setup for study designers
@@ -26,4 +26,4 @@ API keys never go to the browser. A small server function holds them:
 
 Instead of the env vars, you can set `functionUrl` and `functionKey` (the public anon key) in the component's `parameters`. This demo does that, so it runs on the hosted preview. Set `ALLOWED_ORIGINS` on the function so only your study site can use it.
 
-Configure the interview in `config.json` with the component's `parameters`: `topic`, `openingQuestion`, `interviewGuide`, `maxFollowUps`, `speakQuestions`, `eotThreshold`, `model`, `functionUrl` and `functionKey`.
+Configure the interview in `config.json` with the component's `parameters`: `topic`, `openingQuestion`, `interviewGuide`, `interviewerInstructions`, `maxFollowUps`, `speakQuestions`, `eotThreshold`, `voice`, `model`, `functionUrl` and `functionKey`.
