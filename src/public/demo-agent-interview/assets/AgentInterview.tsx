@@ -1,10 +1,11 @@
 import {
-  Alert, Badge, Button, Group, Paper, ScrollArea, Stack, Text,
+  Alert, Badge, Box, Button, Group, Paper, ScrollArea, Stack, Text,
 } from '@mantine/core';
 import {
   useCallback, useEffect, useRef, useState,
 } from 'react';
 import { StimulusParams } from '../../../store/types';
+import { AvatarState, InterviewerAvatar } from './InterviewerAvatar';
 
 /**
  * Prototype: a semi-structured interview where an agent listens and asks follow-up questions.
@@ -33,6 +34,12 @@ interface AgentInterviewParams {
   functionUrl?: string;
   /** Public Supabase anon key for that function's project. Overrides VITE_AGENT_INTERVIEW_KEY. */
   functionKey?: string;
+  /**
+   * How much of the interviewer's face to show.
+   * "full" (default): next to each question, in the status badge, and large beside the transcript.
+   * "small": next to each question and in the status badge only. "off": no face.
+   */
+  avatar?: 'full' | 'small' | 'off';
 }
 
 interface Turn {
@@ -87,6 +94,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     eotThreshold = 0.8,
     closingMessage = 'Thank you, that is all of my questions. Please click Next to continue.',
     model,
+    avatar = 'full',
   } = parameters;
   const FUNCTION_URL = (ENV_FUNCTION_URL || parameters.functionUrl)?.replace(/\/$/, '');
   const FUNCTION_KEY = ENV_FUNCTION_KEY || parameters.functionKey;
@@ -95,6 +103,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
   const [turns, setTurns] = useState<Turn[]>([]);
   const [partial, setPartial] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [speaking, setSpeaking] = useState(false);
 
   const turnsRef = useRef<Turn[]>([]);
   const followUpsRef = useRef(0);
@@ -140,6 +149,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
   const speak = useCallback(async (text: string) => {
     if (!speakQuestions) return;
     mutedRef.current = true;
+    setSpeaking(true);
     try {
       const res = await fetch(`${FUNCTION_URL}/speak`, {
         method: 'POST',
@@ -166,6 +176,7 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
       if (!finishedRef.current || text === closingMessage) await speakWithBrowser(text);
     } finally {
       mutedRef.current = false;
+      setSpeaking(false);
     }
   }, [FUNCTION_KEY, FUNCTION_URL, closingMessage, speakQuestions, speakWithBrowser, voice]);
 
@@ -367,54 +378,90 @@ export default function AgentInterview({ parameters, setAnswer }: StimulusParams
     error: { label: 'Error', color: 'red' },
   };
 
+  let avatarState: AvatarState = 'idle';
+  if (speaking) avatarState = 'speaking';
+  else if (status === 'thinking') avatarState = 'thinking';
+  else if (status === 'listening') avatarState = 'listening';
+  const showAvatar = avatar !== 'off';
+  const lastInterviewerTurn = turns.map((t) => t.speaker).lastIndexOf('interviewer');
+
   return (
-    <Stack maw={760} mx="auto" gap="md">
-      <Group justify="space-between">
-        <Text fw={600}>{`Topic: ${topic}`}</Text>
-        <Badge color={statusLabel[status].color} variant="light">{statusLabel[status].label}</Badge>
-      </Group>
+    <Group align="flex-start" justify="center" gap="xl" wrap="nowrap">
+      <Stack maw={760} w="100%" gap="md">
+        <Group justify="space-between" wrap="nowrap">
+          <Text fw={600}>{`Topic: ${topic}`}</Text>
+          <Badge
+            color={statusLabel[status].color}
+            variant="light"
+            leftSection={showAvatar ? <InterviewerAvatar state={avatarState} size={18} decorative /> : undefined}
+          >
+            {statusLabel[status].label}
+          </Badge>
+        </Group>
 
-      {error && <Alert color="red" title="Something went wrong" withCloseButton onClose={() => setError(null)}>{error}</Alert>}
+        {error && <Alert color="red" title="Something went wrong" withCloseButton onClose={() => setError(null)}>{error}</Alert>}
 
-      <Paper withBorder p="md" radius="md">
-        <ScrollArea h={380} viewportRef={viewportRef}>
-          <Stack gap="sm">
-            {turns.length === 0 && (
+        <Paper withBorder p="md" radius="md">
+          <ScrollArea h={380} viewportRef={viewportRef}>
+            <Stack gap="sm">
+              {turns.length === 0 && (
               <Text c="dimmed">
                 Click Start interview and allow microphone access. Answer each question out loud. When you pause, the interviewer may ask a follow-up.
               </Text>
-            )}
-            {turns.map((turn, i) => (
-              <Paper
-                key={i}
-                p="sm"
-                radius="md"
-                bg={turn.speaker === 'interviewer' ? 'blue.0' : 'gray.0'}
-                ml={turn.speaker === 'participant' ? 'xl' : 0}
-                mr={turn.speaker === 'interviewer' ? 'xl' : 0}
-              >
-                <Text size="xs" c="dimmed">{turn.speaker === 'interviewer' ? 'Interviewer' : 'You'}</Text>
-                <Text>{turn.text}</Text>
-              </Paper>
-            ))}
-            {partial && (
-              <Paper p="sm" radius="md" bg="gray.0" ml="xl" style={{ opacity: 0.6 }}>
+              )}
+              {turns.map((turn, i) => {
+                const bubble = (
+                  <Paper
+                    key={i}
+                    p="sm"
+                    radius="md"
+                    bg={turn.speaker === 'interviewer' ? 'blue.0' : 'gray.0'}
+                    ml={turn.speaker === 'participant' ? 'xl' : 0}
+                    mr={turn.speaker === 'interviewer' ? 'xl' : 0}
+                    style={showAvatar ? { flex: 1 } : undefined}
+                  >
+                    <Text size="xs" c="dimmed">{turn.speaker === 'interviewer' ? 'Interviewer' : 'You'}</Text>
+                    <Text>{turn.text}</Text>
+                  </Paper>
+                );
+                if (!showAvatar) return bubble;
+                // Only the latest question's face moves; earlier ones stay still.
+                const faceState = i === lastInterviewerTurn ? avatarState : 'idle';
+                return (
+                  <Group key={i} align="flex-start" gap="sm" wrap="nowrap">
+                    <Box w={36} pt={6} style={{ flex: 'none' }}>
+                      {turn.speaker === 'interviewer' && <InterviewerAvatar state={faceState} size={36} decorative />}
+                    </Box>
+                    {bubble}
+                  </Group>
+                );
+              })}
+              {partial && (
+              <Paper p="sm" radius="md" bg="gray.0" ml={showAvatar ? 'calc(var(--mantine-spacing-xl) + 48px)' : 'xl'} style={{ opacity: 0.6 }}>
                 <Text size="xs" c="dimmed">You (speaking…)</Text>
                 <Text>{partial}</Text>
               </Paper>
-            )}
-          </Stack>
-        </ScrollArea>
-      </Paper>
+              )}
+            </Stack>
+          </ScrollArea>
+        </Paper>
 
-      <Group justify="center">
-        {(status === 'idle' || status === 'error') && (
+        <Group justify="center">
+          {(status === 'idle' || status === 'error') && (
           <Button onClick={start}>{status === 'error' ? 'Try again' : 'Start interview'}</Button>
-        )}
-        {(status === 'listening' || status === 'thinking') && (
+          )}
+          {(status === 'listening' || status === 'thinking') && (
           <Button variant="outline" color="gray" onClick={() => finish(false)}>Finish interview</Button>
-        )}
-      </Group>
-    </Stack>
+          )}
+        </Group>
+      </Stack>
+      {avatar === 'full' && (
+      <Stack visibleFrom="md" align="center" gap="xs" pt={48} w={200} style={{ flex: 'none' }}>
+        <Paper bg="gray.0" radius="lg" p="md">
+          <InterviewerAvatar state={avatarState} size={160} />
+        </Paper>
+      </Stack>
+      )}
+    </Group>
   );
 }
