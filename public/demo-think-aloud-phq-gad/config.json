@@ -1,0 +1,211 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v3.0.0/src/parser/StudyConfigSchema.json",
+  "studyMetadata": {
+    "title": "Think-Aloud Mental Health Questionnaires (PHQ-9 & GAD-7)",
+    "version": "1.0.0",
+    "authors": [
+      "The reVISit Team"
+    ],
+    "date": "2026-12-15",
+    "description": "A demo of think-aloud audio recording while participants answer the PHQ-9 and GAD-7, one item per page, in the style of a cognitive interview. A non-zero answer to PHQ-9 item 9 shows crisis resources. Demonstration only; not for clinical screening.",
+    "organizations": [
+      "University of Utah",
+      "WPI"
+    ]
+  },
+  "uiConfig": {
+    "contactEmail": "contact@revisit.dev",
+    "logoPath": "revisitAssets/revisitLogoSquare.svg",
+    "withProgressBar": true,
+    "withSidebar": false,
+    "instructionLocation": "aboveStimulus",
+    "recordAudio": true,
+    "clickToRecord": false,
+    "studyEndMsg": "Thank you for trying the think-aloud questionnaire demo. If any of these questions brought up difficult feelings, the 988 Suicide & Crisis Lifeline (call or text 988) is available 24/7."
+  },
+  "importedLibraries": [
+    "phq-9",
+    "gad-7",
+    "mic-check"
+  ],
+  "components": {
+    "introduction": {
+      "type": "markdown",
+      "path": "demo-think-aloud-phq-gad/assets/introduction.md",
+      "response": [],
+      "recordAudio": false
+    },
+    "thinkAloudInstructions": {
+      "type": "markdown",
+      "path": "demo-think-aloud-phq-gad/assets/think-aloud-instructions.md",
+      "response": [],
+      "recordAudio": false
+    },
+    "practice": {
+      "type": "questionnaire",
+      "instruction": "Practice: think aloud while you work out the answer. Picture each room and count out loud.",
+      "response": [
+        {
+          "id": "practiceWindows",
+          "type": "numerical",
+          "location": "aboveStimulus",
+          "required": true,
+          "prompt": "How many **windows** are there in the place where you live?",
+          "min": 0
+        }
+      ]
+    },
+    "crisisResources": {
+      "type": "markdown",
+      "path": "demo-think-aloud-phq-gad/assets/crisis-resources.md",
+      "response": [],
+      "recordAudio": false
+    },
+    "reflection": {
+      "type": "questionnaire",
+      "instruction": "Please keep thinking aloud as you answer these last two questions.",
+      "response": [
+        {
+          "id": "confusingItems",
+          "type": "longText",
+          "location": "aboveStimulus",
+          "required": false,
+          "prompt": "Were any questions **confusing or hard to answer**? Which ones, and why?"
+        },
+        {
+          "id": "thinkAloudComfort",
+          "type": "likert",
+          "location": "aboveStimulus",
+          "required": true,
+          "numItems": 5,
+          "prompt": "How comfortable did you feel thinking aloud while answering these questions?",
+          "leftLabel": "Very uncomfortable",
+          "rightLabel": "Very comfortable"
+        }
+      ]
+    },
+    "phq9-1": {
+      "baseComponent": "$phq-9.components.phq9Item1",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-2": {
+      "baseComponent": "$phq-9.components.phq9Item2",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-3": {
+      "baseComponent": "$phq-9.components.phq9Item3",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-4": {
+      "baseComponent": "$phq-9.components.phq9Item4",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-5": {
+      "baseComponent": "$phq-9.components.phq9Item5",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-6": {
+      "baseComponent": "$phq-9.components.phq9Item6",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-7": {
+      "baseComponent": "$phq-9.components.phq9Item7",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-8": {
+      "baseComponent": "$phq-9.components.phq9Item8",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-9": {
+      "baseComponent": "$phq-9.components.phq9Item9",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "phq9-difficulty": {
+      "baseComponent": "$phq-9.components.phq9Difficulty",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-1": {
+      "baseComponent": "$gad-7.components.gad7Item1",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-2": {
+      "baseComponent": "$gad-7.components.gad7Item2",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-3": {
+      "baseComponent": "$gad-7.components.gad7Item3",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-4": {
+      "baseComponent": "$gad-7.components.gad7Item4",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-5": {
+      "baseComponent": "$gad-7.components.gad7Item5",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-6": {
+      "baseComponent": "$gad-7.components.gad7Item6",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-7": {
+      "baseComponent": "$gad-7.components.gad7Item7",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    },
+    "gad7-difficulty": {
+      "baseComponent": "$gad-7.components.gad7Difficulty",
+      "instruction": "Remember to **think aloud**: read the question out loud, then say what comes to mind as you choose an answer."
+    }
+  },
+  "sequence": {
+    "order": "fixed",
+    "components": [
+      "introduction",
+      "$mic-check.components.audioTest",
+      "thinkAloudInstructions",
+      "practice",
+      {
+        "id": "phq9",
+        "order": "fixed",
+        "components": [
+          "phq9-1",
+          "phq9-2",
+          "phq9-3",
+          "phq9-4",
+          "phq9-5",
+          "phq9-6",
+          "phq9-7",
+          "phq9-8",
+          "phq9-9",
+          "crisisResources"
+        ],
+        "skip": [
+          {
+            "name": "phq9-9",
+            "check": "response",
+            "responseId": "phq9-9",
+            "value": "0",
+            "comparison": "equal",
+            "to": "phq9-difficulty"
+          }
+        ]
+      },
+      "phq9-difficulty",
+      {
+        "id": "gad7",
+        "order": "fixed",
+        "components": [
+          "gad7-1",
+          "gad7-2",
+          "gad7-3",
+          "gad7-4",
+          "gad7-5",
+          "gad7-6",
+          "gad7-7",
+          "gad7-difficulty"
+        ]
+      },
+      "reflection"
+    ]
+  }
+}

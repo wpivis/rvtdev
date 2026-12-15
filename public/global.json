@@ -48,6 +48,8 @@
     "demo-react-trrack",
     "demo-codemirror",
     "demo-screen-recording",
+    "demo-think-aloud-phq-gad",
+    "demo-think-aloud-webcam-phq-gad",
     "demo-gamepad",
     "demo-image",
     "demo-vega",
@@ -72,10 +74,12 @@
     "library-calvi",
     "library-color-blindness",
     "library-demographics",
+    "library-gad-7",
     "library-graph-literacy-scale",
     "library-mic-check",
     "library-mini-vlat",
     "library-nasa-tlx",
+    "library-phq-9",
     "library-previs",
     "library-quis",
     "library-sam",
@@ -149,6 +153,14 @@
     "demo-screen-recording": {
       "tab": "Demo Studies",
       "path": "demo-screen-recording/config.json"
+    },
+    "demo-think-aloud-phq-gad": {
+      "tab": "Demo Studies",
+      "path": "demo-think-aloud-phq-gad/config.json"
+    },
+    "demo-think-aloud-webcam-phq-gad": {
+      "tab": "Demo Studies",
+      "path": "demo-think-aloud-webcam-phq-gad/config.json"
     },
     "demo-gamepad": {
       "tab": "Demo Studies",
@@ -448,6 +460,16 @@
     "test-global-store-failures": {
       "tab": "Tests",
       "path": "test-global-store-failures/config.json"
+    },
+    "library-phq-9": {
+      "tab": "Libraries",
+      "path": "library-phq-9/config.json",
+      "test": true
+    },
+    "library-gad-7": {
+      "tab": "Libraries",
+      "path": "library-gad-7/config.json",
+      "test": true
     }
   }
 }

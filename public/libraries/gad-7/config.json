@@ -1,0 +1,335 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v3.0.0/src/parser/LibraryConfigSchema.json",
+  "description": "The Generalized Anxiety Disorder-7 (GAD-7) is a seven-item self-report measure of anxiety symptom severity over the past two weeks. Each item is rated from 0 (not at all) to 3 (nearly every day), giving a total score from 0 to 21. An optional eighth item asks how difficult the problems have made daily functioning and is not scored.",
+  "additionalDescription": "Scores of 5, 10, and 15 correspond to mild, moderate, and severe anxiety; a total of 10 or more is the most common screening cutoff. The GAD-7 is a screening instrument, not a diagnosis. Use `$gad-7.components.gad7` for the full form on one page, or `$gad-7.sequences.gad7ItemByItem` to present one item per page (useful for think-aloud studies). Stored values are the item scores `0`–`3`. The GAD-7 was developed by Drs. Robert L. Spitzer, Janet B. W. Williams, Kurt Kroenke, and colleagues, with an educational grant from Pfizer Inc.; no permission is required to reproduce, translate, display, or distribute it.",
+  "reference": "R. L. Spitzer, K. Kroenke, J. B. W. Williams, and B. Löwe, “A brief measure for assessing generalized anxiety disorder: The GAD-7,” Archives of Internal Medicine, vol. 166, no. 10, pp. 1092–1097, 2006.",
+  "doi": "10.1001/archinte.166.10.1092",
+  "externalLink": "https://www.phqscreeners.com/",
+  "components": {
+    "gad7": {
+      "type": "questionnaire",
+      "description": "Full GAD-7 on a single page.",
+      "response": [
+        {
+          "id": "gad7",
+          "type": "matrix-radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?",
+          "location": "aboveStimulus",
+          "required": true,
+          "answerOptions": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ],
+          "questionOptions": [
+            {
+              "label": "Feeling nervous, anxious, or on edge",
+              "value": "gad7-1"
+            },
+            {
+              "label": "Not being able to stop or control worrying",
+              "value": "gad7-2"
+            },
+            {
+              "label": "Worrying too much about different things",
+              "value": "gad7-3"
+            },
+            {
+              "label": "Trouble relaxing",
+              "value": "gad7-4"
+            },
+            {
+              "label": "Being so restless that it is hard to sit still",
+              "value": "gad7-5"
+            },
+            {
+              "label": "Becoming easily annoyed or irritable",
+              "value": "gad7-6"
+            },
+            {
+              "label": "Feeling afraid, as if something awful might happen",
+              "value": "gad7-7"
+            }
+          ]
+        },
+        {
+          "id": "gad7-difficulty",
+          "type": "radio",
+          "prompt": "If you checked off any problems, how **difficult** have these problems made it for you to do your work, take care of things at home, or get along with other people?",
+          "location": "aboveStimulus",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    },
+    "gad7Item1": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 1 on its own page.",
+      "response": [
+        {
+          "id": "gad7-1",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Feeling nervous, anxious, or on edge**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item2": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 2 on its own page.",
+      "response": [
+        {
+          "id": "gad7-2",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Not being able to stop or control worrying**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item3": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 3 on its own page.",
+      "response": [
+        {
+          "id": "gad7-3",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Worrying too much about different things**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item4": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 4 on its own page.",
+      "response": [
+        {
+          "id": "gad7-4",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Trouble relaxing**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item5": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 5 on its own page.",
+      "response": [
+        {
+          "id": "gad7-5",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Being so restless that it is hard to sit still**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item6": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 6 on its own page.",
+      "response": [
+        {
+          "id": "gad7-6",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Becoming easily annoyed or irritable**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Item7": {
+      "type": "questionnaire",
+      "description": "GAD-7 item 7 on its own page.",
+      "response": [
+        {
+          "id": "gad7-7",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by the following problems?\n\n**Feeling afraid, as if something awful might happen**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "gad7Difficulty": {
+      "type": "questionnaire",
+      "description": "GAD-7 functional difficulty item on its own page (not included in the total score).",
+      "response": [
+        {
+          "id": "gad7-difficulty",
+          "type": "radio",
+          "prompt": "If you checked off any problems, how **difficult** have these problems made it for you to do your work, take care of things at home, or get along with other people?",
+          "location": "aboveStimulus",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    }
+  },
+  "sequences": {
+    "gad7ItemByItem": {
+      "order": "fixed",
+      "components": [
+        "gad7Item1",
+        "gad7Item2",
+        "gad7Item3",
+        "gad7Item4",
+        "gad7Item5",
+        "gad7Item6",
+        "gad7Item7",
+        "gad7Difficulty"
+      ]
+    }
+  }
+}

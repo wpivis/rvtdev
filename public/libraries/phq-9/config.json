@@ -1,0 +1,407 @@
+{
+  "$schema": "https://raw.githubusercontent.com/revisit-studies/study/v3.0.0/src/parser/LibraryConfigSchema.json",
+  "description": "The Patient Health Questionnaire-9 (PHQ-9) is a nine-item self-report measure of depression severity over the past two weeks, based on the nine DSM-IV criteria for major depressive disorder. Each item is rated from 0 (not at all) to 3 (nearly every day), giving a total score from 0 to 27. An optional tenth item asks how difficult the problems have made daily functioning and is not scored.",
+  "additionalDescription": "Scores of 5, 10, 15, and 20 correspond to mild, moderate, moderately severe, and severe depression; a total of 10 or more is the most common screening cutoff. The PHQ-9 is a screening instrument, not a diagnosis. **Item 9 asks about thoughts of death or self-harm.** Any study that administers it should have an approved plan for responding to a non-zero answer, such as showing crisis resources. Use `$phq-9.components.phq9` for the full form on one page, or `$phq-9.sequences.phq9ItemByItem` to present one item per page (useful for think-aloud studies). Stored values are the item scores `0`–`3`. The PHQ-9 was developed by Drs. Robert L. Spitzer, Janet B. W. Williams, Kurt Kroenke, and colleagues, with an educational grant from Pfizer Inc.; no permission is required to reproduce, translate, display, or distribute it.",
+  "reference": "K. Kroenke, R. L. Spitzer, and J. B. W. Williams, “The PHQ-9: Validity of a brief depression severity measure,” Journal of General Internal Medicine, vol. 16, no. 9, pp. 606–613, 2001.",
+  "doi": "10.1046/j.1525-1497.2001.016009606.x",
+  "externalLink": "https://www.phqscreeners.com/",
+  "components": {
+    "phq9": {
+      "type": "questionnaire",
+      "description": "Full PHQ-9 on a single page.",
+      "response": [
+        {
+          "id": "phq9",
+          "type": "matrix-radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?",
+          "location": "aboveStimulus",
+          "required": true,
+          "answerOptions": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ],
+          "questionOptions": [
+            {
+              "label": "Little interest or pleasure in doing things",
+              "value": "phq9-1"
+            },
+            {
+              "label": "Feeling down, depressed, or hopeless",
+              "value": "phq9-2"
+            },
+            {
+              "label": "Trouble falling or staying asleep, or sleeping too much",
+              "value": "phq9-3"
+            },
+            {
+              "label": "Feeling tired or having little energy",
+              "value": "phq9-4"
+            },
+            {
+              "label": "Poor appetite or overeating",
+              "value": "phq9-5"
+            },
+            {
+              "label": "Feeling bad about yourself — or that you are a failure or have let yourself or your family down",
+              "value": "phq9-6"
+            },
+            {
+              "label": "Trouble concentrating on things, such as reading the newspaper or watching television",
+              "value": "phq9-7"
+            },
+            {
+              "label": "Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual",
+              "value": "phq9-8"
+            },
+            {
+              "label": "Thoughts that you would be better off dead or of hurting yourself in some way",
+              "value": "phq9-9"
+            }
+          ]
+        },
+        {
+          "id": "phq9-difficulty",
+          "type": "radio",
+          "prompt": "If you checked off any problems, how **difficult** have these problems made it for you to do your work, take care of things at home, or get along with other people?",
+          "location": "aboveStimulus",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    },
+    "phq9Item1": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 1 on its own page.",
+      "response": [
+        {
+          "id": "phq9-1",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Little interest or pleasure in doing things**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item2": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 2 on its own page.",
+      "response": [
+        {
+          "id": "phq9-2",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Feeling down, depressed, or hopeless**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item3": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 3 on its own page.",
+      "response": [
+        {
+          "id": "phq9-3",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Trouble falling or staying asleep, or sleeping too much**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item4": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 4 on its own page.",
+      "response": [
+        {
+          "id": "phq9-4",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Feeling tired or having little energy**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item5": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 5 on its own page.",
+      "response": [
+        {
+          "id": "phq9-5",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Poor appetite or overeating**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item6": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 6 on its own page.",
+      "response": [
+        {
+          "id": "phq9-6",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Feeling bad about yourself — or that you are a failure or have let yourself or your family down**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item7": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 7 on its own page.",
+      "response": [
+        {
+          "id": "phq9-7",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Trouble concentrating on things, such as reading the newspaper or watching television**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item8": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 8 on its own page.",
+      "response": [
+        {
+          "id": "phq9-8",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Moving or speaking so slowly that other people could have noticed? Or the opposite — being so fidgety or restless that you have been moving around a lot more than usual**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Item9": {
+      "type": "questionnaire",
+      "description": "PHQ-9 item 9 on its own page.",
+      "response": [
+        {
+          "id": "phq9-9",
+          "type": "radio",
+          "prompt": "Over the **last 2 weeks**, how often have you been bothered by any of the following problems?\n\n**Thoughts that you would be better off dead or of hurting yourself in some way**",
+          "location": "aboveStimulus",
+          "required": true,
+          "options": [
+            {
+              "label": "Not at all",
+              "value": "0"
+            },
+            {
+              "label": "Several days",
+              "value": "1"
+            },
+            {
+              "label": "More than half the days",
+              "value": "2"
+            },
+            {
+              "label": "Nearly every day",
+              "value": "3"
+            }
+          ]
+        }
+      ]
+    },
+    "phq9Difficulty": {
+      "type": "questionnaire",
+      "description": "PHQ-9 functional difficulty item on its own page (not included in the total score).",
+      "response": [
+        {
+          "id": "phq9-difficulty",
+          "type": "radio",
+          "prompt": "If you checked off any problems, how **difficult** have these problems made it for you to do your work, take care of things at home, or get along with other people?",
+          "location": "aboveStimulus",
+          "required": false,
+          "options": [
+            "Not difficult at all",
+            "Somewhat difficult",
+            "Very difficult",
+            "Extremely difficult"
+          ]
+        }
+      ]
+    }
+  },
+  "sequences": {
+    "phq9ItemByItem": {
+      "order": "fixed",
+      "components": [
+        "phq9Item1",
+        "phq9Item2",
+        "phq9Item3",
+        "phq9Item4",
+        "phq9Item5",
+        "phq9Item6",
+        "phq9Item7",
+        "phq9Item8",
+        "phq9Item9",
+        "phq9Difficulty"
+      ]
+    }
+  }
+}
